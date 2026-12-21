@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logistics-exporter-config
+  namespace: default
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: logistics
+  EXPORT_TABLE: shipments
+  OUTPUT_DIR: /export

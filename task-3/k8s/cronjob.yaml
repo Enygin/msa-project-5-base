@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: logistics-export-cronjob
+  namespace: default
+spec:
+  schedule: "0 20 * * *"
+  timeZone: "Europe/Moscow"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: exporter
+            image: logistics-exporter:1.0
+            imagePullPolicy: IfNotPresent
+            envFrom:
+            - configMapRef:
+                name: logistics-exporter-config
+            - secretRef:
+                name: logistics-db-secret
+            volumeMounts:
+            - name: export-volume
+              mountPath: /export
+          volumes:
+          - name: export-volume
+            emptyDir: {}
